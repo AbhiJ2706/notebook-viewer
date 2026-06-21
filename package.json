@@ -1,0 +1,40 @@
+{
+  "name": "notebook-renderer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React notebook renderer with structured nbview directives for Jupyter outputs",
+  "main": "src/library.js",
+  "scripts": {
+    "generate:demo-notebook": "PYTHONPATH=nbview python3 scripts/generate-demo-notebook.py && PYTHONPATH=nbview python3 scripts/extract-snakerl2-sample.py && PYTHONPATH=nbview python3 scripts/retrofit-snakerl2.py",
+    "test:directives": "node scripts/test-directives.mjs",
+    "test:python": "PYTHONPATH=nbview python -m pytest nbview/tests -q",
+    "test": "npm run test:python && npm run test:directives",
+    "prestart": "npm run generate:demo-notebook",
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "^7.1.1",
+    "katex": "^0.16.28",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.13.0",
+    "react-scripts": "5.0.1",
+    "react-syntax-highlighter": "^16.1.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "eslintConfig": {
+    "extends": ["react-app"]
+  },
+  "browserslist": {
+    "production": [">0.2%", "not dead", "not op_mini all"],
+    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
+  }
+}
