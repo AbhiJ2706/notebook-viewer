@@ -2,7 +2,7 @@
 
 React renderer for executed Jupyter notebooks (`.ipynb`), with a Python companion library (**nbview**) for structured rich outputs.
 
-The renderer reads standard nbformat JSON and renders markdown, code, images, math, and custom **nbview** directives. Legacy stdout marker blocks (an older extension format) are still supported for backward compatibility.
+The renderer reads standard nbformat JSON and renders markdown, code, images, math, and custom **nbview** directives.
 
 ---
 
@@ -17,8 +17,6 @@ The renderer reads standard nbformat JSON and renders markdown, code, images, ma
 - [Authoring notebooks (nbview)](#authoring-notebooks-nbview)
 - [MIME directive schema](#mime-directive-schema)
 - [Collapsed cells](#collapsed-cells)
-- [Migrating from stdout markers](#migrating-from-stdout-markers)
-- [Legacy stdout marker reference](#legacy-stdout-marker-reference)
 - [Development](#development)
 - [Roadmap](#roadmap)
 
@@ -35,7 +33,6 @@ Most serious notebook rendering stacks **do not** use stdout magic strings or IP
 | **nteract transforms / jupyter-react** | Same as above — MIME → React component map | `output.data[mimeType]` |
 | **Voila / Thebe** | Re-execute notebook; kernel uses normal `display()` | Live or saved MIME bundles |
 | **This project (nbview)** | `from nbview import Slider` | `application/vnd.nbview.v1+json` |
-| **Legacy stdout markers** | `print("…:start#slider")` etc. | Fragile stdout string parsing |
 
 **Library code in cells** is the norm because:
 
@@ -63,7 +60,6 @@ Most serious notebook rendering stacks **do not** use stdout magic strings or IP
                                               │  NotebookViewer (React)      │
                                               │  • markdown / code / images  │
                                               │  • nbview MIME directives    │
-                                              │  • legacy stdout fallback    │
                                               └──────────────────────────────┘
 ```
 
@@ -73,12 +69,12 @@ Most serious notebook rendering stacks **do not** use stdout magic strings or IP
 notebook-renderer/
 ├── src/                      # React library + demo app entry
 │   ├── NotebookViewer.jsx    # Main component
-│   ├── directives/           # MIME + legacy parsers
+│   ├── directives/           # MIME parsers
 │   └── components/           # Slider, CodeCell, CollapsibleOutput
 ├── nbview/                   # Python package (pip install)
 │   └── nbview/               # Slider, schema, display helpers
 ├── public/notebooks/         # Demo .ipynb files
-└── scripts/                  # Demo generation, retrofit, smoke tests
+└── scripts/                  # Demo generation and smoke tests
 ```
 
 ---
@@ -174,8 +170,7 @@ Demo notebooks in `public/notebooks/`:
 | File | Purpose |
 |------|---------|
 | `nbview-demo.ipynb` | Minimal nbview MIME examples |
-| `*-nbview.ipynb` | Long-form notebook retrofitted to nbview |
-| `*-sample.ipynb` | Short excerpt using legacy stdout markers |
+| `*-nbview.ipynb` | Long-form notebook using nbview directives |
 
 Regenerate demo files:
 
@@ -219,7 +214,6 @@ function NotebookPage() {
 ```js
 import {
   parseNbviewDirective,
-  parseLegacySliders,
   NBVIEW_MIME,
   NBVIEW_COLLAPSED_TAG,
 } from 'notebook-renderer/src/directives';
@@ -327,36 +321,6 @@ nbview-collapsed
 Or in JSON: `"metadata": { "tags": ["nbview-collapsed"] }`.
 
 The code cell renders collapsed by default; outputs stay independently collapsible.
-
----
-
-## Migrating from stdout markers
-
-If you have notebooks that use stdout marker blocks for sliders or collapsed output, migrate to nbview:
-
-1. `pip install nbview` (or editable install from this repo).
-2. Replace slider print blocks with `Slider()` (see [Authoring](#authoring-notebooks-nbview)).
-3. Refactor frame prints to `slider.text(...)` or `slider.capture(fn)`.
-4. Tag long setup cells with `nbview-collapsed`.
-5. Re-run affected cells and save the notebook.
-
-**Batch retrofit** (transform source + existing outputs without re-executing) is available via scripts in `scripts/`. Legacy outputs continue to render until you migrate.
-
----
-
-## Legacy stdout marker reference
-
-Supported for backward compatibility only. Marker strings are defined in `src/directives/constants.js` (`LEGACY`).
-
-| Marker pattern | Purpose |
-|----------------|---------|
-| `{prefix}:start#slider` | Start slider block |
-| `{prefix}:end#slider` | End slider block |
-| `{prefix}:frame#start` | Start one text frame |
-| `{prefix}:frame#end` | End one text frame |
-| `{prefix}:minimized` | Collapsed code/output (prefer `nbview-collapsed` tag) |
-
-New notebooks should use nbview MIME directives instead.
 
 ---
 
